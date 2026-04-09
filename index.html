@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DINAMIC AUTO CARE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --accent: #6366f1;
+            --text-main: #f1f5f9;
+            --text-dim: #94a3b8;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-main); 
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .bottom-nav-item.active {
+            color: var(--accent);
+        }
+
+        .status-pill {
+            font-size: 10px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        input, select, textarea {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: white !important;
+        }
+
+        input:focus, select:focus {
+            border-color: #6366f1 !important;
+        }
+
+        .checkbox-item:checked + label {
+            background-color: rgba(99, 102, 241, 0.2);
+            border-color: #6366f1;
+            color: #a5b4fc;
+        }
+        
+        .progress-card {
+            border-left: 3px solid #6366f1;
+        }
+    </style>
+</head>
+<body class="pb-24">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 glass px-6 py-4 flex justify-between items-center border-b border-slate-800">
+        <div>
+            <h1 class="text-lg font-extrabold tracking-tight text-indigo-400 uppercase">Dinamic Auto Care</h1>
+            <p class="text-[10px] text-slate-400 font-medium">Sistem Manajemen Detailing</p>
+        </div>
+        <button onclick="syncData()" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-indigo-400 active:scale-90 transition">
+            <i class="fas fa-cloud-upload-alt"></i>
+        </button>
+    </header>
+
+    <main class="container mx-auto px-4 mt-6 max-w-md">
+        
+        <!-- Tab 1: Input (Unit Baru) -->
+        <section id="tab-input" class="space-y-5 animate-in fade-in duration-300">
+            <div class="glass p-5 rounded-3xl space-y-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <h2 class="font-bold text-slate-200">Input Order Baru</h2>
+                </div>
+
+                <div class="space-y-4">
+                    <input type="text" id="in-nama" placeholder="Nama Pelanggan" class="w-full rounded-2xl px-4 py-3 text-sm outline-none border transition">
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="text" id="in-plat" placeholder="Nomor Plat" class="rounded-2xl px-4 py-3 text-sm outline-none border transition uppercase">
+                        <select id="in-kategori" onchange="renderPaketCheckboxes()" class="rounded-2xl px-4 py-3 text-sm outline-none border transition">
+                            <option value="">Kategori</option>
+                            <option value="MOTOR">MOTOR</option>
+                            <option value="MOBIL">MOBIL</option>
+                        </select>
+                    </div>
+
+                    <input type="text" id="in-tipe-kendaraan" placeholder="Merek/Tipe Kendaraan" class="w-full rounded-2xl px-4 py-3 text-sm outline-none border transition">
+
+                    <!-- Multi-Select Paket -->
+                    <div class="space-y-2">
+                        <label class="text-[10px] text-slate-400 font-bold uppercase ml-1">Layanan (Multi-pilih)</label>
+                        <div id="paket-container" class="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-2 no-scrollbar">
+                            <div class="text-xs text-slate-500 italic p-4 bg-slate-800/30 rounded-2xl border border-slate-800 text-center">Pilih kategori dulu</div>
+                        </div>
+                    </div>
+
+                    <textarea id="in-rusak" placeholder="Catatan Tambahan" rows="2" class="w-full rounded-2xl px-4 py-3 text-sm outline-none border transition"></textarea>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="relative">
+                            <span class="absolute left-4 top-3.5 text-indigo-500 font-bold text-xs">Rp</span>
+                            <input type="text" id="in-estimasi" oninput="formatCurrency(this)" placeholder="Estimasi" class="w-full rounded-2xl pl-10 pr-4 py-3 text-sm outline-none border transition font-bold bg-slate-900/50">
+                        </div>
+                        <div class="relative">
+                            <span class="absolute left-4 top-3.5 text-emerald-500 font-bold text-xs">Rp</span>
+                            <input type="text" id="in-dp" oninput="formatCurrency(this)" placeholder="DP" class="w-full rounded-2xl pl-10 pr-4 py-3 text-sm outline-none border transition">
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/50 p-4 rounded-2xl border border-dashed border-slate-700 text-center">
+                        <label class="cursor-pointer block">
+                            <i class="fas fa-camera text-xl text-slate-500 mb-1"></i>
+                            <p class="text-[10px] text-slate-400">Foto Kondisi Awal</p>
+                            <input type="file" accept="image/*" class="hidden" onchange="previewPhoto(this, 'prev-awal', 'main')">
+                        </label>
+                        <div id="prev-awal" class="flex flex-wrap gap-2 mt-2 justify-center"></div>
+                    </div>
+
+                    <button onclick="simpanUnitBaru()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition">
+                        SUBMIT ORDER
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 2: Update Progress -->
+        <section id="tab-update" class="hidden space-y-5 animate-in fade-in duration-300">
+            <div class="glass p-5 rounded-3xl space-y-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <h2 class="font-bold text-slate-200">Update Progress Unit</h2>
+                </div>
+                
+                <select id="select-unit" onchange="loadUpdateData(this.value)" class="w-full rounded-2xl px-4 py-3 text-sm outline-none border transition">
+                    <option value="">-- Pilih Antrian --</option>
+                </select>
+
+                <div id="update-form" class="hidden space-y-5">
+                    <!-- Status & Global Action -->
+                    <div class="flex gap-2">
+                        <button onclick="changeStatus('Dalam Proses')" id="st-proses" class="status-btn flex-1 py-3 rounded-xl text-[10px] font-bold border border-slate-700 text-slate-500">Pengerjaan</button>
+                        <button onclick="changeStatus('Selesai')" id="st-selesai" class="status-btn flex-1 py-3 rounded-xl text-[10px] font-bold border border-slate-700 text-slate-500">Selesai</button>
+                    </div>
+
+                    <!-- List Progress Step -->
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center px-1">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Langkah Pengerjaan</span>
+                            <button onclick="addProgressRow()" class="text-[9px] bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full font-bold">
+                                <i class="fas fa-plus mr-1"></i> Tambah Proses
+                            </button>
+                        </div>
+                        <div id="list-progress-steps" class="space-y-4">
+                            <!-- Rows generated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
+                         <div class="flex justify-between items-center">
+                            <span class="text-[10px] text-slate-500 font-bold uppercase">Total Biaya Operasional</span>
+                            <span class="text-sm font-bold text-red-400" id="upd-total-ops">Rp 0</span>
+                        </div>
+                        <button onclick="saveProgress()" class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold text-sm shadow-lg active:scale-95 transition">
+                            SIMPAN PROGRESS
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: List (History) -->
+        <section id="tab-list" class="hidden space-y-4 animate-in fade-in duration-300">
+            <div class="relative">
+                <i class="fas fa-search absolute left-4 top-3.5 text-slate-500"></i>
+                <input type="text" id="search" oninput="renderHistory()" placeholder="Cari unit atau plat..." class="w-full glass rounded-2xl pl-12 pr-4 py-3.5 text-sm outline-none">
+            </div>
+            <div id="history-container" class="space-y-3"></div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 glass border-t border-slate-800 px-6 py-3 flex justify-between items-center z-[100]">
+        <button onclick="switchTab('input')" class="bottom-nav-item active flex flex-col items-center gap-1" id="nav-input">
+            <i class="fas fa-plus-circle text-lg"></i>
+            <span class="text-[10px] font-bold">Order</span>
+        </button>
+        <button onclick="switchTab('update')" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-500" id="nav-update">
+            <i class="fas fa-spinner text-lg"></i>
+            <span class="text-[10px] font-bold">Progress</span>
+        </button>
+        <button onclick="switchTab('list')" class="bottom-nav-item flex flex-col items-center gap-1 text-slate-500" id="nav-list">
+            <i class="fas fa-history text-lg"></i>
+            <span class="text-[10px] font-bold">Riwayat</span>
+        </button>
+    </nav>
+
+    <!-- Modal Detail -->
+    <div id="modal-detail" class="hidden fixed inset-0 z-[200] bg-slate-950/90 backdrop-blur-md flex items-end sm:items-center justify-center">
+        <div class="bg-slate-900 w-full max-w-md rounded-t-[40px] sm:rounded-[40px] p-8 space-y-6 max-h-[90vh] overflow-y-auto no-scrollbar border-t border-slate-800">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span id="det-status-pill" class="status-pill">ANTRIAN</span>
+                    <h2 class="text-2xl font-black mt-2 text-white" id="det-nama">Pelanggan</h2>
+                    <p class="text-indigo-400 font-bold uppercase tracking-widest text-sm" id="det-plat">NOMOR PLAT</p>
+                    <p class="text-slate-400 text-xs font-medium" id="det-hp">Unit</p>
+                </div>
+                <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <div id="det-paket-list" class="flex flex-wrap gap-1"></div>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-800/30 p-3 rounded-2xl border border-slate-800">
+                        <p class="text-[9px] text-slate-500 font-bold uppercase">Total Tagihan</p>
+                        <p class="text-sm font-bold text-white" id="det-estimasi">Rp 0</p>
+                    </div>
+                    <div class="bg-emerald-500/10 p-3 rounded-2xl border border-emerald-500/20">
+                        <p class="text-[9px] text-emerald-500 font-bold uppercase">Sisa Bayar</p>
+                        <p class="text-sm font-bold text-emerald-400" id="det-sisa">Rp 0</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <p class="text-[10px] text-slate-500 font-bold uppercase">Lini Masa Progress</p>
+                    <div id="det-progress-timeline" class="space-y-4"></div>
+                </div>
+
+                <div class="pt-2">
+                    <p class="text-[10px] text-slate-500 font-bold uppercase mb-2">Foto Awal Kendaraan</p>
+                    <div class="aspect-video bg-slate-800 rounded-3xl overflow-hidden border border-slate-700" id="det-foto-awal"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-10 left-1/2 -translate-x-1/2 glass px-6 py-3 rounded-full border border-indigo-500/30 text-indigo-400 font-bold text-sm z-[300] opacity-0 pointer-events-none transition-all">
+        <i class="fas fa-check-circle mr-2"></i> <span id="toast-msg">Berhasil</span>
+    </div>
+
+    <script>
+        const PRICE_LIST = {
+            MOTOR: [
+                { name: "Auto Detailing Skutik / Bebek", price: 400000 },
+                { name: "Auto Detailing Bigmatik / Sport", price: 600000 },
+                { name: "Auto Detailing Touring / Cruisher", price: 800000 },
+                { name: "CC Skutik/Bebek - Gold", price: 600000 },
+                { name: "CC Skutik/Bebek - Platinum", price: 800000 },
+                { name: "CC Skutik/Bebek - Diamond", price: 1000000 },
+                { name: "CC Skutik/Bebek - Dynamic", price: 1200000 },
+                { name: "CC Bigmatik/Sport - Gold", price: 800000 },
+                { name: "CC Bigmatik/Sport - Platinum", price: 1000000 },
+                { name: "CC Bigmatik/Sport - Diamond", price: 1200000 },
+                { name: "CC Bigmatik/Sport - Dynamic", price: 1400000 },
+                { name: "CC Touring/Cruisher - Gold", price: 1000000 },
+                { name: "CC Touring/Cruisher - Platinum", price: 1200000 },
+                { name: "CC Touring/Cruisher - Diamond", price: 1400000 },
+                { name: "CC Touring/Cruisher - Dynamic", price: 1600000 }
+            ],
+            MOBIL: [
+                { name: "Auto Detailing Paket S", price: 999000 },
+                { name: "Auto Detailing Paket M", price: 1099000 },
+                { name: "Auto Detailing Paket L", price: 1299000 },
+                { name: "Auto Detailing Paket XL", price: 1499000 },
+                { name: "CC Paket S - Gold", price: 2200000 },
+                { name: "CC Paket S - Platinum", price: 2700000 },
+                { name: "CC Paket S - Diamond", price: 3200000 },
+                { name: "CC Paket S - Dynamic", price: 3400000 },
+                { name: "CC Paket S - Dynamic Plus", price: 4900000 },
+                { name: "CC Paket M - Gold", price: 2700000 },
+                { name: "CC Paket M - Platinum", price: 3200000 },
+                { name: "CC Paket M - Diamond", price: 3700000 },
+                { name: "CC Paket M - Dynamic", price: 3900000 },
+                { name: "CC Paket M - Dynamic Plus", price: 5400000 },
+                { name: "CC Paket L - Gold", price: 3200000 },
+                { name: "CC Paket L - Platinum", price: 3700000 },
+                { name: "CC Paket L - Diamond", price: 4200000 },
+                { name: "CC Paket L - Dynamic", price: 4400000 },
+                { name: "CC Paket L - Dynamic Plus", price: 5900000 },
+                { name: "CC Paket XL - Gold", price: 3700000 },
+                { name: "CC Paket XL - Platinum", price: 4200000 },
+                { name: "CC Paket XL - Diamond", price: 4700000 },
+                { name: "CC Paket XL - Dynamic", price: 4900000 },
+                { name: "CC Paket XL - Dynamic Plus", price: 6400000 }
+            ]
+        };
+
+        let db = JSON.parse(localStorage.getItem('dinamic_care_db')) || [];
+        let currentUpdateId = null;
+        let selectedStatus = 'Diterima';
+        let mainTempPhoto = null;
+
+        window.onload = () => renderHistory();
+
+        function renderPaketCheckboxes() {
+            const kat = document.getElementById('in-kategori').value;
+            const container = document.getElementById('paket-container');
+            container.innerHTML = '';
+            if(!kat) {
+                container.innerHTML = '<div class="text-xs text-slate-500 italic p-4 bg-slate-800/30 rounded-2xl text-center">Pilih kategori dulu</div>';
+                return;
+            }
+            PRICE_LIST[kat].forEach((item, index) => {
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <input type="checkbox" id="pkt-${index}" value="${item.price}" data-name="${item.name}" class="checkbox-item hidden" onchange="calculateTotalPaket()">
+                    <label for="pkt-${index}" class="flex justify-between items-center p-3 rounded-xl border border-slate-800 bg-slate-800/20 cursor-pointer transition active:scale-95">
+                        <span class="text-[11px] font-medium max-w-[70%]">${item.name}</span>
+                        <span class="text-[10px] font-bold text-indigo-400">${new Intl.NumberFormat('id-ID').format(item.price)}</span>
+                    </label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function calculateTotalPaket() {
+            const checked = document.querySelectorAll('.checkbox-item:checked');
+            let total = 0;
+            checked.forEach(cb => total += parseInt(cb.value));
+            document.getElementById('in-estimasi').value = total > 0 ? new Intl.NumberFormat('id-ID').format(total) : '';
+        }
+
+        function switchTab(tab) {
+            ['input', 'update', 'list'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const nav = document.getElementById(`nav-${t}`);
+                nav.classList.toggle('active', t === tab);
+                nav.classList.toggle('text-slate-500', t !== tab);
+            });
+            if(tab === 'update') updateSelectUnit();
+            if(tab === 'list') renderHistory();
+        }
+
+        function formatCurrency(input) {
+            let val = input.value.replace(/[^0-9]/g, '');
+            input.value = val ? new Intl.NumberFormat('id-ID').format(val) : '';
+        }
+
+        function parseMoney(str) {
+            return parseInt(str?.toString().replace(/[^0-9]/g, '') || 0);
+        }
+
+        function previewPhoto(input, divId, type, rowId = null) {
+            const div = document.getElementById(divId);
+            div.innerHTML = '';
+            if(input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const imgUrl = e.target.result;
+                    div.innerHTML = `<img src="${imgUrl}" class="w-full h-20 object-cover rounded-xl border border-indigo-500/50">`;
+                    if(type === 'main') mainTempPhoto = imgUrl;
+                    if(type === 'step' && rowId) {
+                        const row = document.getElementById(rowId);
+                        if(row) row.dataset.photo = imgUrl;
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function simpanUnitBaru() {
+            const nama = document.getElementById('in-nama').value;
+            const plat = document.getElementById('in-plat').value.toUpperCase();
+            const tipe = document.getElementById('in-tipe-kendaraan').value;
+            const checked = document.querySelectorAll('.checkbox-item:checked');
+            const estimasi = document.getElementById('in-estimasi').value;
+            
+            if(!nama || !plat || !tipe || checked.length === 0) return showToast("Lengkapi data!");
+
+            const data = {
+                id: Date.now(),
+                nama, plat, tipe,
+                kategori: document.getElementById('in-kategori').value,
+                paket: Array.from(checked).map(c => c.getAttribute('data-name')),
+                estimasi: estimasi,
+                dp: document.getElementById('in-dp').value || "0",
+                status: 'Diterima',
+                progress: [],
+                fotoAwal: mainTempPhoto,
+                waktu: new Date().toLocaleDateString('id-ID')
+            };
+
+            db.unshift(data);
+            saveDB();
+            showToast("Order Berhasil!");
+            switchTab('list');
+        }
+
+        function updateSelectUnit() {
+            const sel = document.getElementById('select-unit');
+            sel.innerHTML = '<option value="">-- Pilih Antrian --</option>';
+            db.forEach(item => {
+                if(item.status !== 'Selesai') sel.innerHTML += `<option value="${item.id}">${item.plat} - ${item.nama}</option>`;
+            });
+        }
+
+        function loadUpdateData(id) {
+            if(!id) { document.getElementById('update-form').classList.add('hidden'); return; }
+            currentUpdateId = parseInt(id);
+            const item = db.find(i => i.id === currentUpdateId);
+            document.getElementById('update-form').classList.remove('hidden');
+            
+            const list = document.getElementById('list-progress-steps');
+            list.innerHTML = '';
+            if(item.progress && item.progress.length > 0) {
+                item.progress.forEach(p => addProgressRow(p.info, p.biaya, p.photo));
+            } else {
+                addProgressRow();
+            }
+            changeStatus(item.status === 'Diterima' ? 'Dalam Proses' : item.status);
+            calculateUpdateTotal();
+        }
+
+        function addProgressRow(info = '', biaya = '', photo = null) {
+            const container = document.getElementById('list-progress-steps');
+            const rowId = 'step-' + Date.now() + Math.random().toString(36).substr(2, 5);
+            const div = document.createElement('div');
+            div.id = rowId;
+            div.className = "progress-card bg-slate-800/40 p-4 rounded-2xl space-y-3 relative animate-in slide-in-from-right duration-300";
+            div.dataset.photo = photo || '';
+            
+            div.innerHTML = `
+                <button onclick="this.parentElement.remove(); calculateUpdateTotal()" class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full text-[10px] flex items-center justify-center"><i class="fas fa-times"></i></button>
+                <input type="text" value="${info}" placeholder="Proses (misal: Cuci Mesin)" class="step-info w-full bg-slate-900 rounded-xl px-4 py-2 text-xs outline-none border border-slate-700">
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <span class="absolute left-3 top-2.5 text-red-400 font-bold text-[10px]">Rp</span>
+                        <input type="text" value="${biaya}" oninput="formatCurrency(this); calculateUpdateTotal()" placeholder="Biaya Ops" class="step-biaya w-full bg-slate-900 rounded-xl pl-8 pr-4 py-2 text-xs outline-none border border-slate-700 font-bold text-red-400">
+                    </div>
+                    <div class="w-20">
+                        <label class="cursor-pointer bg-slate-700 h-9 rounded-xl flex items-center justify-center text-slate-300">
+                            <i class="fas fa-camera text-xs"></i>
+                            <input type="file" accept="image/*" class="hidden" onchange="previewPhoto(this, 'prev-${rowId}', 'step', '${rowId}')">
+                        </label>
+                    </div>
+                </div>
+                <div id="prev-${rowId}" class="w-full">${photo ? `<img src="${photo}" class="w-full h-20 object-cover rounded-xl border border-indigo-500/50">` : ''}</div>
+            `;
+            container.appendChild(div);
+        }
+
+        function changeStatus(st) {
+            selectedStatus = st;
+            document.querySelectorAll('.status-btn').forEach(b => b.className = "status-btn flex-1 py-3 rounded-xl text-[10px] font-bold border border-slate-700 text-slate-500");
+            const active = document.getElementById(st === 'Dalam Proses' ? 'st-proses' : 'st-selesai');
+            active.className = `status-btn flex-1 py-3 rounded-xl text-[10px] font-bold border ${st === 'Selesai' ? 'border-emerald-500 text-emerald-400 bg-emerald-500/10' : 'border-amber-500 text-amber-400 bg-amber-500/10'}`;
+        }
+
+        function calculateUpdateTotal() {
+            let total = 0;
+            document.querySelectorAll('.step-biaya').forEach(input => total += parseMoney(input.value));
+            document.getElementById('upd-total-ops').innerText = 'Rp ' + new Intl.NumberFormat('id-ID').format(total);
+        }
+
+        function saveProgress() {
+            const index = db.findIndex(i => i.id === currentUpdateId);
+            const rows = document.querySelectorAll('[id^="step-"]');
+            const progress = [];
+            rows.forEach(row => {
+                const info = row.querySelector('.step-info').value;
+                const biaya = row.querySelector('.step-biaya').value;
+                const photo = row.dataset.photo;
+                if(info) progress.push({ info, biaya, photo });
+            });
+            db[index].progress = progress;
+            db[index].status = selectedStatus;
+            saveDB();
+            showToast("Progress Diperbarui!");
+            switchTab('list');
+        }
+
+        function renderHistory() {
+            const cont = document.getElementById('history-container');
+            const search = document.getElementById('search').value.toLowerCase();
+            cont.innerHTML = '';
+            db.filter(i => i.nama.toLowerCase().includes(search) || i.plat.toLowerCase().includes(search)).forEach(item => {
+                const card = document.createElement('div');
+                card.onclick = () => showDetail(item.id);
+                card.className = "glass p-4 rounded-3xl flex justify-between items-center cursor-pointer active:scale-95 transition";
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-indigo-400 text-sm"><i class="fas fa-car"></i></div>
+                        <div>
+                            <h4 class="font-bold text-xs text-white">${item.plat}</h4>
+                            <p class="text-[9px] text-slate-500">${item.nama}</p>
+                            <span class="status-pill inline-block mt-1 ${item.status === 'Selesai' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'}">${item.status}</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] font-black text-indigo-400">Rp ${item.estimasi}</p>
+                        <p class="text-[8px] text-slate-500 mt-1">${item.waktu}</p>
+                    </div>
+                `;
+                cont.appendChild(card);
+            });
+        }
+
+        function showDetail(id) {
+            const item = db.find(i => i.id === id);
+            document.getElementById('det-nama').innerText = item.nama;
+            document.getElementById('det-plat').innerText = item.plat;
+            document.getElementById('det-hp').innerText = `${item.tipe} (${item.kategori})`;
+            
+            const pkgCont = document.getElementById('det-paket-list');
+            pkgCont.innerHTML = item.paket.map(p => `<span class="text-[8px] font-bold bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/20">${p}</span>`).join('');
+            
+            document.getElementById('det-estimasi').innerText = 'Rp ' + item.estimasi;
+            const sisa = parseMoney(item.estimasi) - parseMoney(item.dp);
+            document.getElementById('det-sisa').innerText = 'Rp ' + new Intl.NumberFormat('id-ID').format(sisa);
+            
+            const timeline = document.getElementById('det-progress-timeline');
+            timeline.innerHTML = '';
+            if(!item.progress || item.progress.length === 0) {
+                timeline.innerHTML = '<p class="text-[10px] text-slate-600 italic">Belum ada progres pengerjaan.</p>';
+            } else {
+                item.progress.forEach(p => {
+                    timeline.innerHTML += `
+                        <div class="flex gap-3 border-l-2 border-slate-800 ml-2 pl-4 pb-2 relative">
+                            <div class="absolute -left-[5px] top-0 w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.6)]"></div>
+                            <div class="flex-1 space-y-2">
+                                <div class="flex justify-between items-start">
+                                    <p class="text-[11px] font-bold text-slate-200">${p.info}</p>
+                                    <span class="text-[9px] text-red-400 font-bold">Rp ${p.biaya}</span>
+                                </div>
+                                ${p.photo ? `<img src="${p.photo}" class="w-full h-32 object-cover rounded-2xl border border-slate-800">` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('det-foto-awal').innerHTML = item.fotoAwal ? `<img src="${item.fotoAwal}" class="w-full h-full object-cover">` : '<div class="h-full flex items-center justify-center text-slate-600 text-[10px]">Tidak ada foto</div>';
+            
+            const pill = document.getElementById('det-status-pill');
+            pill.innerText = item.status.toUpperCase();
+            pill.className = `status-pill ${item.status === 'Selesai' ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'}`;
+
+            document.getElementById('modal-detail').classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('modal-detail').classList.add('hidden'); }
+        function saveDB() { localStorage.setItem('dinamic_care_db', JSON.stringify(db)); }
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            t.classList.replace('opacity-0', 'opacity-100');
+            setTimeout(() => t.classList.replace('opacity-100', 'opacity-0'), 2500);
+        }
+        function syncData() { showToast("Sinkronisasi Cloud..."); }
+    </script>
+</body>
+</html>
